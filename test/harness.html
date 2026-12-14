@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- Dev harness: runs the annotator outside the extension with stubbed chrome.* APIs. Open this file in a browser. --><html><head><meta charset="utf-8"><title>Acme – Pricing</title>
+<style>body{font-family:Georgia,serif;margin:0}nav{background:#223;color:#fff;padding:14px 30px}main{max-width:760px;margin:30px auto;padding:0 20px}.card{border:1px solid #ccc;border-radius:6px;padding:16px;margin:12px 0}button.buy{background:#2a7;color:#fff;border:0;padding:10px 18px;border-radius:4px}</style></head>
+<body><nav>Acme Inc · <a href="#x" style="color:#9cf">Docs</a></nav>
+<main><h1 id="title">Simple pricing for everyone</h1>
+<p class="intro">Our plans scale with your team. Every plan includes unlimited projects, priority support and a 30-day money back guarantee.</p>
+<div class="card"><h2>Starter</h2><p>$9 per month</p><button class="buy">Buy now</button></div>
+<div class="card"><h2>Pro</h2><p>$29 per month</p><button class="buy" onclick="alert('navigated')">Buy now</button></div>
+</main>
+<script>
+// --- stub extension APIs ---
+const store = {}; const listeners = [];
+window.__sent = [];
+window.chrome = {
+  runtime: { sendMessage: async (m) => { __sent.push(m); return { ok: true, result: m.type === 'capture' ? 'data:image/jpeg;base64,AAAA' : 1 }; } },
+  storage: { local: {
+    async get(keys){ if(keys===null) return {...store}; const o={}; for(const k of [].concat(keys)) if(k in store) o[k]=structuredClone(store[k]); return o; },
+    async set(obj){ const ch={}; for(const[k,v] of Object.entries(obj)){ ch[k]={oldValue:store[k],newValue:structuredClone(v)}; store[k]=structuredClone(v);} listeners.forEach(l=>l(ch,'local')); },
+    async remove(k){ const ch={[k]:{oldValue:store[k]}}; delete store[k]; listeners.forEach(l=>l(ch,'local')); } },
+    onChanged: { addListener: (f) => listeners.push(f) } } };
+window.__store = store;
+const orig = Element.prototype.attachShadow;
+Element.prototype.attachShadow = function(o){ const r = orig.call(this, {...o, mode:'open'}); return r; };
+</script>
+<script src="../src/shared/report.js"></script><script src="../src/content/annotator.js"></script>
+<script>__webFeedback.toggle(true)</script>
+</body></html>

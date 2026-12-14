@@ -1,0 +1,13 @@
+{
+  "name": "web-feedback",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension (Chrome + Firefox) to annotate, comment on and edit web pages, and send the feedback to their developer.",
+  "type": "module",
+  "scripts": {
+    "icons": "node scripts/make-icons.mjs",
+    "build": "node scripts/build.mjs",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:firefox": "node scripts/build.mjs firefox"
+  }
+}

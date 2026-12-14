@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Web Feedback settings</title>
+  <style>
+    :root { --accent: #e8492b; --ink: #1c1c1e; --muted: #6b6b70; --line: #e4e4e7; }
+    * { box-sizing: border-box; }
+    body { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fafafa; margin: 0; padding: 32px 20px; }
+    main { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    h2 { font-size: 15px; margin: 28px 0 8px; }
+    p.lead, .help { color: var(--muted); }
+    .help { font-size: 12px; margin: 4px 0 0; }
+    label { display: block; font-weight: 600; margin: 14px 0 4px; }
+    label.check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+    input[type=text], input[type=url], input[type=password] { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px 18px; }
+    button { font: inherit; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 8px; padding: 8px 16px; margin-top: 18px; }
+    #status { margin-left: 10px; color: var(--muted); }
+    #status.err { color: #b42318; }
+    pre { background: #f4f4f5; border-radius: 8px; padding: 10px; font-size: 12px; overflow: auto; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Web Feedback</h1>
+  <p class="lead">Settings are stored only in this browser.</p>
+
+  <form id="form" class="card">
+    <h2>You</h2>
+    <label for="reviewer">Your name</label>
+    <input id="reviewer" type="text" placeholder="e.g. Sam (QA)">
+    <p class="help">Shown in exported reports so the developer knows who sent them.</p>
+    <label class="check"><input id="autoScreenshot" type="checkbox"> Attach a screenshot to new comments by default</label>
+
+    <h2>Send to developer (optional)</h2>
+    <label for="webhookUrl">Webhook URL</label>
+    <input id="webhookUrl" type="url" placeholder="https://example.com/feedback">
+    <p class="help">When set, a <b>Send</b> button POSTs the JSON report to this address. The browser asks you to allow the extension to reach this site.</p>
+    <label for="webhookToken">Bearer token</label>
+    <input id="webhookToken" type="password" autocomplete="off" placeholder="optional">
+    <p class="help">Sent as <code>Authorization: Bearer …</code>.</p>
+
+    <button type="submit">Save</button><span id="status"></span>
+  </form>
+
+  <h2>Payload format</h2>
+  <pre>{
+  "format": "web-feedback/1",
+  "reviewer": "…",
+  "summary": { "pages": 1, "open": 3, "resolved": 0, "edits": 1, "total": 3 },
+  "pages": [{ "url": "…", "title": "…", "annotations": [
+    { "kind": "pin | text | edit", "category": "bug | suggestion | question | praise",
+      "comment": "…", "anchor": { "selector": "…" }, "quote": { "exact": "…" },
+      "edit": { "text": { "before": "…", "after": "…" }, "styles": { "color": { "before": "…", "after": "…" } } },
+      "css": "selector { color: … }", "screenshot": "data:image/jpeg;base64,…" }
+  ]}]
+}</pre>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

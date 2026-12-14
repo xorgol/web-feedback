@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Web Feedback</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/icon-32.png" alt="" width="20" height="20">
+    <h1>Web Feedback</h1>
+    <button id="options" class="icon" title="Settings">⚙︎</button>
+  </header>
+
+  <section class="current">
+    <p class="page" id="page">…</p>
+    <p class="count" id="count"></p>
+    <button id="toggle" class="primary">Start annotating</button>
+    <p class="hint">Shortcut: <kbd id="shortcut">Alt+Shift+F</kbd></p>
+    <p class="error" id="error" hidden></p>
+  </section>
+
+  <section class="all">
+    <h2>All feedback <small id="total"></small></h2>
+    <ul id="pages"></ul>
+    <div class="exports" id="exports">
+      <button data-fmt="html">HTML report</button>
+      <button data-fmt="md">Markdown</button>
+      <button data-fmt="json">JSON</button>
+      <button data-fmt="send" class="primary" id="send" hidden>Send</button>
+    </div>
+  </section>
+
+  <script src="../shared/report.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
