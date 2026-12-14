@@ -2,12 +2,23 @@
 
 A browser extension for Chrome and Firefox. Reviewers use it to leave feedback directly on a web page, and the developer gets a report they can act on.
 
+
+![Feedback pinned to a page, with the feedback list open](docs/overview.png)
+
 - **📍 Comment on an element**: click anything on the page and pin a numbered note to it.
 - **💬 Comment on text**: select text and click *Comment*. The text stays highlighted.
 - **✏️ Edit the page**: click an element to change its text in place, or its colour, background, font size, weight, alignment, padding, margin, width or corner radius. You can also hide it or add any CSS. Changes apply live and are saved as *suggested changes*. The report shows the text before and after, plus a CSS rule ready to paste.
 - **👁 Changes**: switch between the original page and the page with your edits.
 - Each note has a category (Bug, Suggestion, Question, Praise), can be resolved, and can carry a screenshot.
 - Feedback is saved per page (origin + path + query) in the browser. It comes back when you reopen the annotator, and edits are applied again.
+
+### Suggest a change by editing the page
+
+![Editing a heading's text, colour and weight live](docs/edit.png)
+
+### Comment on any element
+
+![Pinning a bug report to the cart link](docs/comment.png)
 
 ## Getting feedback to the developer
 
@@ -19,6 +30,8 @@ From the in-page sidebar (☰) for one page, or from the toolbar popup for every
 | **Copy Markdown / .md** | Paste into a GitHub/GitLab/Jira issue or a chat. |
 | **.json** | For tools. The format is shown on the settings page. |
 | **Send** | POSTs the JSON report to a webhook you set in Settings, with an optional bearer token. |
+
+<img src="docs/report.png" alt="The exported HTML report: comments, screenshot, before/after text and suggested CSS" width="640">
 
 ## Install from a release
 
@@ -35,7 +48,7 @@ You need Node 18 or later. There are no npm dependencies.
 npm run build
 ```
 
-The build creates `dist/chrome/` and `dist/firefox/`, plus a `.zip` of each ready for the stores. Icons are already in `src/icons`. To redraw them, run `npm run icons`.
+The build creates `dist/chrome/` and `dist/firefox/`, plus a `.zip` of each ready for the stores. Icons are already in `src/icons`. To redraw them, run `npm run icons`. To regenerate the README screenshots from `test/demo.html` with headless Chrome, run `npm run screenshots`.
 
 ## Load it unpacked
 

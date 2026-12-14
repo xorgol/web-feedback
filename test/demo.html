@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!-- Demo page for README screenshots: a fictional shop, with the annotator loaded and sample feedback.
+     Scenes: demo.html?scene=overview | edit | comment | capture  (see scripts/screenshots.mjs) -->
+<html lang="en"><head><meta charset="utf-8"><title>Roastwell – Fresh coffee, delivered</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.6 "Avenir Next",Avenir,"Helvetica Neue",sans-serif;color:#1f1b16;background:#faf7f2}
+  nav{display:flex;align-items:center;gap:28px;padding:20px 56px;border-bottom:1px solid #eae2d6;background:#fff}
+  nav b{font-size:21px;letter-spacing:-.02em;margin-right:auto}nav b span{color:#c0651d}
+  nav a{color:#5d544a;text-decoration:none;font-size:15px}
+  #hero{padding:64px 56px 40px;max-width:900px}
+  #hero-title{font:700 52px/1.1 Georgia,serif;letter-spacing:-.02em;margin:0 0 18px}
+  #hero p{font-size:19px;color:#5d544a;max-width:640px;margin:0 0 28px}
+  #cta{display:inline-block;background:#c0651d;color:#fff;text-decoration:none;padding:14px 26px;border-radius:8px;font-weight:600}
+  .ghost{margin-left:14px;color:#5d544a}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:24px 56px 64px}
+  .features article{background:#fff;border:2px solid #eae2d6;border-radius:14px;padding:26px}
+  .features h3{margin:10px 0 6px;font-size:20px}.features p{margin:0;color:#5d544a;font-size:15px}
+  .features .ico{font-size:30px}
+  .price{font-weight:700;font-size:22px;margin-top:14px;color:#1f1b16}
+</style></head>
+<body>
+<nav><b>Roast<span>well</span></b><a href="#">Coffee</a><a href="#">Subscriptions</a><a href="#">Our story</a><a href="#">Cart (0)</a></nav>
+<section id="hero">
+  <h1 id="hero-title">Great coffee, from our roastery to your kitchen</h1>
+  <p>Single-origin beans from farms we visit ourselves, roasted to order every Monday and shipped the same day in fully compostable bags.</p>
+  <a id="cta" href="#">Start my subscription</a><a class="ghost" href="#">Browse beans →</a>
+</section>
+<section class="features">
+  <article id="f1"><div class="ico">🌱</div><h3>Traceable farms</h3><p>Every bag tells you who grew it, at what altitude, and what they were paid.</p><div class="price">From €9</div></article>
+  <article id="f2"><div class="ico">🔥</div><h3>Roasted weekly</h3><p>Small batches so your coffee is never more than a week from the roaster.</p><div class="price">From €12</div></article>
+  <article id="f3"><div class="ico">📦</div><h3>Flexible subscription</h3><p>Skip, pause or switch beans any time. No commitment, free shipping.</p><div class="price">€24 / month</div></article>
+</section>
+<script>
+// Stub the extension APIs (same as test/harness.html), with demo data seeded.
+const store = {}; const listeners = [];
+window.__sent = [];
+window.chrome = {
+  runtime: { sendMessage: async (m) => { __sent.push(m); return { ok: true, result: 1 }; } },
+  storage: { local: {
+    async get(keys){ if(keys===null) return {...store}; const o={}; for(const k of [].concat(keys)) if(k in store) o[k]=structuredClone(store[k]); return o; },
+    async set(obj){ const ch={}; for(const[k,v] of Object.entries(obj)){ ch[k]={oldValue:store[k],newValue:structuredClone(v)}; store[k]=structuredClone(v);} listeners.forEach(l=>l(ch,'local')); },
+    async remove(k){ const ch={[k]:{oldValue:store[k]}}; delete store[k]; listeners.forEach(l=>l(ch,'local')); } },
+    onChanged: { addListener: (f) => listeners.push(f) } } };
+const orig = Element.prototype.attachShadow;
+Element.prototype.attachShadow = function(o){ return orig.call(this, {...o, mode:'open'}); };
+</script>
+<script src="demo-data.js"></script>
+<script src="../src/shared/report.js"></script>
+<script src="../src/content/annotator.js"></script>
+<script>
+(async () => {
+  const scene = new URLSearchParams(location.search).get("scene") || "overview";
+  const key = "page:" + location.origin + location.pathname + location.search;
+  const seed = { overview: WF_DEMO.annotations, edit: WF_DEMO.annotations.slice(0, 2), comment: WF_DEMO.annotations.slice(1, 3), capture: WF_DEMO.annotations }[scene];
+  store[key] = { url: location.href, title: document.title, annotations: seed, updatedAt: Date.now() };
+  await __webFeedback.toggle(true);
+  const ui = document.querySelector("web-feedback-ui").shadowRoot;
+  const key_ = (k) => window.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+  const clickAt = (el, fx = 0.3, fy = 0.5) => {
+    const r = el.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, clientX: r.left + r.width * fx, clientY: r.top + r.height * fy };
+    el.dispatchEvent(new MouseEvent("click", o));
+  };
+  const setField = (sel, v) => { const i = ui.querySelector(sel); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); };
+
+  if (scene === "overview") key_("l");
+  if (scene === "edit") {
+    key_("e");
+    const h = document.querySelector("#f3 h3");
+    clickAt(h);
+    ui.querySelector('[data-act="edit-text"]').click();
+    h.textContent = "Cancel any time";
+    ui.querySelector('[data-act="edit-text"]').click();
+    setField('input[data-prop="color"]', "#c0651d");
+    setField('input[data-swatch="color"]', "#c0651d");
+    setField('select[data-prop="font-weight"]', "800");
+    setField('input[data-prop="font-size"]', "24px");
+    ui.querySelector('[name="comment"]').value = "“Flexible” is vague: lead with what people actually worry about.";
+    ui.querySelector('[name="shot"]').checked = true;
+  }
+  if (scene === "comment") {
+    key_("c");
+    clickAt(document.querySelector("nav a:nth-of-type(4)"), 0.8, 0.5);
+    ui.querySelector('[name="comment"]').value = "The cart count doesn't update after adding a bag, until I reload the page.";
+  }
+  if (scene === "capture") ui.querySelector(".wrap").classList.add("capturing"); // what the screenshot button records
+  ui.querySelector(".hover").hidden = scene === "overview";
+  ui.querySelector(".toast").hidden = true;
+  document.documentElement.dataset.ready = "1";
+})();
+</script>
+</body></html>

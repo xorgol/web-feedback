@@ -341,7 +341,13 @@
       if (el) {
         const r = el.getBoundingClientRect();
         if (r.width || r.height) {
-          if (a.kind === "edit") return { x: r.right, y: r.top };
+          if (a.kind === "edit") {
+            // block elements are often much wider than their text: sit at the end of the content
+            const rg = document.createRange();
+            rg.selectNodeContents(el);
+            const tr = rg.getBoundingClientRect();
+            return { x: tr.width ? Math.min(r.right, tr.right + 6) : r.right, y: r.top };
+          }
           return { x: r.left + a.anchor.relX * r.width, y: r.top + a.anchor.relY * r.height };
         }
       }
@@ -922,7 +928,7 @@ button.danger{color:#b42318}
 .hover.editing::after{background:var(--edit)}
 .pin{position:fixed;left:0;top:0;margin:-13px 0 0 -13px;min-width:26px;height:26px;padding:0 6px;border-radius:13px 13px 13px 3px;background:var(--accent);color:#fff;border:2px solid #fff;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:auto;display:grid;place-items:center}
 .pin:hover{background:var(--accent);transform-origin:center;filter:brightness(1.1)}
-.pin.k-text{background:#c98a00}.pin.k-edit{background:var(--edit);margin:-13px 0 0 -4px}.pin.resolved{background:#8e8e93}.pin.lost{opacity:.6;border-style:dashed}
+.pin.k-text{background:#c98a00;margin:-30px 0 0 -13px}.pin.k-edit{background:var(--edit);margin:-13px 0 0 -4px}.pin.resolved{background:#8e8e93}.pin.lost{opacity:.6;border-style:dashed}
 .pin.flash,li.flash{animation:flash 1.2s}
 @keyframes flash{0%,50%{box-shadow:0 0 0 6px rgba(232,73,43,.45)}100%{box-shadow:0 0 0 0 transparent}}
 .selbtn{position:fixed;pointer-events:auto;background:#1c1c1e;color:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.25)}

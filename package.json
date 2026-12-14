@@ -9,6 +9,7 @@
     "icons": "node scripts/make-icons.mjs",
     "build": "node scripts/build.mjs",
     "build:chrome": "node scripts/build.mjs chrome",
-    "build:firefox": "node scripts/build.mjs firefox"
+    "build:firefox": "node scripts/build.mjs firefox",
+    "screenshots": "node scripts/screenshots.mjs"
   }
 }
