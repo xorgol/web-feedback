@@ -38,7 +38,7 @@ const targets = {
     browser_specific_settings: {
       gecko: {
         // Permanent once signed by Mozilla: never change it.
-        id: "web-feedback@xorgol.github.io",
+        id: "web-feedback@adrianofarina.it",
         // 140 is the first Firefox with the built-in data-consent prompt this declaration feeds.
         strict_min_version: "140.0",
         // Nothing goes to the extension's authors. The optional webhook sends reports only to an

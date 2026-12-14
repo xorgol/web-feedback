@@ -67,7 +67,7 @@ The build creates `dist/chrome/` and `dist/firefox/`, plus a `.zip` of each read
 
 Firefox only installs add-ons permanently if Mozilla has signed them. This project uses the **unlisted** channel: Mozilla signs the package automatically, usually within minutes, and you distribute the `.xpi` yourself on GitHub. Nothing is published on addons.mozilla.org.
 
-The Firefox add-on ID is `web-feedback@xorgol.github.io`. Mozilla ties every signed version to it, so it must never change.
+The Firefox add-on ID is `web-feedback@adrianofarina.it`. Mozilla ties every signed version to it, so it must never change.
 
 **One-time setup**
 
