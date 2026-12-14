@@ -45,7 +45,7 @@ The HTML report:
 Download the zip for your browser from the [latest release](https://github.com/xorgol/web-feedback/releases/latest).
 
 - **Chrome / Edge / Brave:** unzip it, open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked*, and choose the unzipped folder.
-- **Firefox (128+):** open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on…*, and choose the zip. Temporary add-ons are removed when Firefox restarts. A permanent install needs the add-on signed by Mozilla.
+- **Firefox (140+):** if the release has a signed `.xpi`, open it in Firefox to install it permanently. Otherwise open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on…*, and choose the zip. Temporary add-ons are removed when Firefox restarts.
 
 ## Build
 
@@ -61,7 +61,45 @@ The build creates `dist/chrome/` and `dist/firefox/`, plus a `.zip` of each read
 
 **Chrome / Edge / Brave:** open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked*, and choose `dist/chrome`.
 
-**Firefox (128+):** open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on…*, and choose `dist/firefox/manifest.json`.
+**Firefox (140+):** open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on…*, and choose `dist/firefox/manifest.json`.
+
+## Signing and releasing
+
+Firefox only installs add-ons permanently if Mozilla has signed them. This project uses the **unlisted** channel: Mozilla signs the package automatically, usually within minutes, and you distribute the `.xpi` yourself on GitHub. Nothing is published on addons.mozilla.org.
+
+The Firefox add-on ID is `web-feedback@xorgol.github.io`. Mozilla ties every signed version to it, so it must never change.
+
+**One-time setup**
+
+1. Sign in at [addons.mozilla.org](https://addons.mozilla.org/developers/) and accept the developer agreement.
+2. Create API credentials at [Manage API Keys](https://addons.mozilla.org/developers/addon/api/key/). You get a *JWT issuer* and a *JWT secret*.
+3. For automatic releases, store them as repository secrets:
+   ```bash
+   gh secret set AMO_JWT_ISSUER
+   ```
+   ```bash
+   gh secret set AMO_JWT_SECRET
+   ```
+
+**Release** (with GitHub Actions)
+
+Bump the version and push the tag. The [release workflow](.github/workflows/release.yml) builds both packages, lints and signs the Firefox one, and creates a GitHub release with the signed `.xpi` and both zips.
+
+```bash
+npm version minor && git push --follow-tags
+```
+
+Mozilla never signs the same version twice, so every release needs a new version number.
+
+**Sign locally instead**
+
+```bash
+WEB_EXT_API_KEY=<JWT issuer> WEB_EXT_API_SECRET=<JWT secret> npm run sign:firefox
+```
+
+The signed `.xpi` goes to `dist/signed/`. To check the package against Mozilla's rules without signing it, run `npm run lint:firefox`.
+
+**Chrome** has no self-signing. To publish there, register at the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole) (one-time $5 fee) and upload `dist/web-feedback-chrome-<version>.zip` for review.
 
 ## Use
 
@@ -97,6 +135,7 @@ src/
   popup/                 toolbar popup: start/stop, all pages, export
   options/               reviewer name, webhook, defaults
 scripts/build.mjs        per-browser manifests → dist/
+.github/workflows/       release: build, sign the Firefox package, publish
 ```
 
 ## Limits

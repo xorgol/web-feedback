@@ -35,7 +35,17 @@ const targets = {
   firefox: {
     ...base,
     background: { scripts: ["background.js"] },
-    browser_specific_settings: { gecko: { id: "web-feedback@example.com", strict_min_version: "128.0" } },
+    browser_specific_settings: {
+      gecko: {
+        // Permanent once signed by Mozilla: never change it.
+        id: "web-feedback@xorgol.github.io",
+        // 140 is the first Firefox with the built-in data-consent prompt this declaration feeds.
+        strict_min_version: "140.0",
+        // Nothing goes to the extension's authors. The optional webhook sends reports only to an
+        // address the user enters, and only when the user clicks Send.
+        data_collection_permissions: { required: ["none"] },
+      },
+    },
   },
 };
 

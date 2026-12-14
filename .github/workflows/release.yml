@@ -1,0 +1,55 @@
+# Builds both packages, has Mozilla sign the Firefox one, and attaches everything to a GitHub release.
+#
+# Run it by pushing a version tag that matches package.json, e.g.
+#   npm version minor && git push --follow-tags
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions), from
+# https://addons.mozilla.org/developers/addon/api/key/ :
+#   AMO_JWT_ISSUER   the "JWT issuer"
+#   AMO_JWT_SECRET   the "JWT secret"
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the tag matches package.json
+        run: |
+          v="$(node -p 'require("./package.json").version')"
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match package.json version $v"; exit 1; }
+
+      - name: Build
+        run: npm run build
+
+      - name: Lint the Firefox package
+        run: npx --yes web-ext@8 lint --source-dir dist/firefox
+
+      - name: Sign the Firefox package (unlisted)
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          npx --yes web-ext@8 sign --source-dir dist/firefox --channel unlisted --artifacts-dir dist/signed --approval-timeout 900000
+          v="$(node -p 'require("./package.json").version')"
+          mv dist/signed/*.xpi "dist/web-feedback-firefox-$v.xpi"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(node -p 'require("./package.json").version')"
+          gh release create "$GITHUB_REF_NAME" --title "Web Feedback $v" --generate-notes \
+            "dist/web-feedback-firefox-$v.xpi" "dist/web-feedback-chrome-$v.zip" "dist/web-feedback-firefox-$v.zip"
