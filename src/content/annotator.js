@@ -413,6 +413,7 @@
   <button data-act="dl-html" ${has ? "" : "disabled"}>HTML report</button>
   <button data-act="dl-md" ${has ? "" : "disabled"}>.md</button>
   <button data-act="dl-json" ${has ? "" : "disabled"}>.json</button>
+  <button data-act="dl-page" ${has ? "" : "disabled"} title="This page as one HTML file, with your changes and numbered notes built in">Annotated page</button>
   ${S.settings.webhookUrl ? `<button class="primary" data-act="send" ${has ? "" : "disabled"}>Send to developer</button>` : ""}
 </div>
 <ol class="list">${
@@ -790,6 +791,12 @@ ${editHtml}
         case "dl-html": await send({ type: "download", filename: base + ".html", mime: "text/html", content: R.toHTML(pages, S.settings) }); toast("Report downloaded."); break;
         case "dl-md": await send({ type: "download", filename: base + ".md", mime: "text/markdown", content: R.toMarkdown(pages, S.settings) }); toast("Markdown downloaded."); break;
         case "dl-json": await send({ type: "download", filename: base + ".json", mime: "application/json", content: R.toJSON(pages, S.settings) }); toast("JSON downloaded."); break;
+        case "dl-page":
+          btn.disabled = true;
+          await send({ type: "download", filename: base + "-annotated.html", mime: "text/html", content: annotatedPage() });
+          btn.disabled = false;
+          toast("Annotated page downloaded: open it in any browser.");
+          break;
         case "send": btn.disabled = true; await send({ type: "send", body: R.toJSON(pages, S.settings) }); toast("Sent to the developer."); btn.disabled = false; break;
         case "clear":
           if (!confirm(`Delete all ${S.annotations.length} feedback item(s) on this page?`)) break;
@@ -807,6 +814,32 @@ ${editHtml}
       toast(err.message, true);
     }
   });
+
+  /** One HTML file: this page with the edits applied, plus pins and the feedback list. */
+  function annotatedPage() {
+    if (S.draft) closeComposer(true);
+    const wasShowing = S.showChanges;
+    if (!wasShowing) { S.showChanges = true; applyAllEdits(); }
+    try {
+      const byEl = new Map();
+      for (const a of edits()) {
+        const snap = originals.get(a.id);
+        if (snap && !byEl.has(snap.el)) byEl.set(snap.el, { selector: a.anchor.selector, before: { style: snap.style, html: snap.html } });
+      }
+      const changes = [...byEl].map(([el, c]) => {
+        const after = { style: el.getAttribute("style"), html: el.innerHTML };
+        if (after.html === c.before.html) after.html = c.before.html = null; // style-only change
+        return { ...c, after };
+      });
+      return globalThis.WFSnapshot.build({
+        annotations: S.annotations.map((a) => ({ ...a, css: R.cssFor(a) })),
+        changes,
+        meta: { reviewer: S.settings.reviewer, categories: R.CATEGORIES, kinds: R.KIND_LABEL },
+      });
+    } finally {
+      if (!wasShowing) { S.showChanges = false; revertAllEdits(); }
+    }
+  }
 
   function jumpTo(a) {
     const el = a.kind === "text" ? document.querySelector(`mark[data-wf-id="${a.id}"]`) : find(a.anchor?.selector);

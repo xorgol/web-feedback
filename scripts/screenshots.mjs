@@ -35,6 +35,7 @@ const size = [1440, 860];
 shot(`${demo}?scene=overview`, join(out, "overview.png"), size);
 shot(`${demo}?scene=edit`, join(out, "edit.png"), size);
 shot(`${demo}?scene=comment`, join(out, "comment.png"), size);
+shot(`${demo}?scene=annotated`, join(out, "annotated.png"), size);
 const capture = join(profile, "capture.png");
 shot(`${demo}?scene=capture`, capture, [1280, 800]);
 

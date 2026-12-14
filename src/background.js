@@ -1,7 +1,7 @@
 /* Web Feedback – background (service worker in Chrome, event page in Firefox). */
 const api = globalThis.browser ?? globalThis.chrome;
 
-const INJECT_FILES = ["shared/report.js", "content/annotator.js"];
+const INJECT_FILES = ["shared/report.js", "content/snapshot.js", "content/annotator.js"];
 
 async function toggleAnnotator(tabId, open) {
   await api.scripting.executeScript({ target: { tabId }, files: INJECT_FILES });

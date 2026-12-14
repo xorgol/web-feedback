@@ -27,9 +27,16 @@ From the in-page sidebar (☰) for one page, or from the toolbar popup for every
 | Export | Use |
 | --- | --- |
 | **HTML report** | A single self-contained file with screenshots, before/after diffs and CSS. Easiest to share. |
+| **Annotated page** | The page itself as one HTML file: your edits applied, highlights in place, numbered pins and the feedback list built in, and an *Original / With changes* toggle. The developer opens it in any browser. |
 | **Copy Markdown / .md** | Paste into a GitHub/GitLab/Jira issue or a chat. |
 | **.json** | For tools. The format is shown on the settings page. |
 | **Send** | POSTs the JSON report to a webhook you set in Settings, with an optional bearer token. |
+
+The annotated page, as the developer sees it:
+
+![The exported annotated page with pins, the feedback list and the changes toggle](docs/annotated.png)
+
+The HTML report:
 
 <img src="docs/report.png" alt="The exported HTML report: comments, screenshot, before/after text and suggested CSS" width="640">
 
@@ -85,6 +92,7 @@ Closing the annotator puts the page back the way it was. Your edits are kept and
 src/
   background.js          injects the annotator, takes screenshots, downloads, webhook
   content/annotator.js   in-page UI (Shadow DOM): pins, highlights, edits, sidebar
+  content/snapshot.js    "Annotated page" export and the viewer embedded in it
   shared/report.js       HTML / Markdown / JSON report builders
   popup/                 toolbar popup: start/stop, all pages, export
   options/               reviewer name, webhook, defaults
@@ -97,6 +105,7 @@ scripts/build.mjs        per-browser manifests → dist/
 - Notes are tied to CSS selectors and quoted text. If the page's structure changes a lot, a note can lose its element. It then shows with a dashed border at its saved position.
 - A text edit replaces the element's inner HTML, so it is best suited to text-like elements (headings, paragraphs, buttons, labels).
 - Elements inside iframes and other shadow roots can't be targeted yet.
+- The annotated page is a static copy. The page's scripts are removed, so menus and other interactive parts don't work. Stylesheets, images and fonts still load from the live site, so it looks best while that site is reachable. Password, payment and hidden form values aren't copied.
 
 ## License
 
