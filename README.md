@@ -84,3 +84,7 @@ scripts/build.mjs        per-browser manifests → dist/
 - Notes are tied to CSS selectors and quoted text. If the page's structure changes a lot, a note can lose its element. It then shows with a dashed border at its saved position.
 - A text edit replaces the element's inner HTML, so it is best suited to text-like elements (headings, paragraphs, buttons, labels).
 - Elements inside iframes and other shadow roots can't be targeted yet.
+
+## License
+
+[MIT](LICENSE)

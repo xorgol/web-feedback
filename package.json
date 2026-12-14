@@ -2,6 +2,7 @@
   "name": "web-feedback",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Browser extension (Chrome + Firefox) to annotate, comment on and edit web pages, and send the feedback to their developer.",
   "type": "module",
   "scripts": {
